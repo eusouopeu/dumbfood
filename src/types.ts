@@ -283,6 +283,26 @@ export interface PratoSalvo {
   criadoEm: number;
 }
 
+/** Fome registrada à mão. Sem tela desde 30/12/2026 (o diário é do Pombo); segue no backup. */
+export interface RegistroFome {
+  id: string;
+  /** Dia local 'AAAA-MM-DD', como o consumo. */
+  dia: string;
+  /** Quando a fome foi sentida (ms). */
+  hora: number;
+  /** 1 = leve, 2 = fome, 3 = muita fome. */
+  intensidade: 1 | 2 | 3;
+  criadoEm: number;
+}
+
+/** Peso do dia. Sem tela desde 30/12/2026 (o diário é do Pombo); segue no backup. */
+export interface RegistroPeso {
+  /** Dia local 'AAAA-MM-DD' — chave primária: um registro por dia. */
+  dia: string;
+  kg: number;
+  criadoEm: number;
+}
+
 /** Água bebida num dia, em ml (um registro por dia; o copo é preferência). */
 export interface RegistroAgua {
   /** Dia no formato local 'AAAA-MM-DD'. */

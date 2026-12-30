@@ -2,16 +2,16 @@
 
 Quando ler: ao mexer em telas, navegação, barras, botões flutuantes ou ao criar/quebrar página.
 Fonte de verdade para: navegação, abas, posição dos flutuantes, formulários em folha, preferências de interface.
-Atualizado em: 14/10/2026 (movido do `CLAUDE.md`).
+Atualizado em: 30/12/2026 (movido do `CLAUDE.md`).
 
 - Página com mais de ~350 linhas deve ser quebrada: a lógica de cálculo vai para `src/lib/`
   (pura e testável) e os pedaços de UI para `src/components/<área>/` (`lista/`, `plano/`,
   `receita/`, `receitas/`, `geladeira/`).
 - As telas fora da inicial entram por `React.lazy` em `App.tsx`, para o OCR (tesseract), o
   leitor de QR (jsQR) e o vídeo não pesarem na primeira abertura. A tela inicial (`/`,
-  `src/pages/Inicio.tsx`) é **o dia**: só o painel de calorias/macros/refeições
-  (`PainelDia`) e a barra flutuante "inserir refeição…" acima da navegação, que abre a
-  busca de registro já filtrada, na refeição da hora (`refeicaoPorHorario`).
+  `src/pages/Inicio.tsx`) é **o dia** (`PainelDia`): receitas do plano com "Preparei"
+  (`lib/preparadas.ts`, desconta a despensa), o que vence ou acaba, água e exercício. O diário
+  é do Pombo: no Android há o botão "Registrar refeição no Pombo".
 - Abas da barra: Início (`/`), Receitas (`/receitas`), Semana (`/plano` e `/plano/dias`, a
   mesma aba) e Mercado (`/geladeira` e `/lista`, a mesma aba). Histórico (`/historico`) fica
   separado, num círculo à direita.
@@ -22,21 +22,19 @@ Atualizado em: 14/10/2026 (movido do `CLAUDE.md`).
   (`src/lib/distribuirSemana.ts`): uma porção por refeição, a partir de hoje, pratos em
   almoço/jantar, bolos e doces no lanche, molhos e acompanhamentos fora; não mexe no que já
   foi agendado à mão.
-- Tocar de novo no ícone de Configurações ou Perfil, estando na própria página, volta para a
+- Tocar de novo no ícone de Configurações, estando na própria página, volta para a
   última aba aberta antes dela.
-- Todo botão flutuante (FABs, pílulas) fica a `bottom-[4.9rem]`, a mesma distância da barra
-  "inserir refeição…" até a barra inferior.
+- Todo botão flutuante (FABs, pílulas) fica a `bottom-[4.9rem]`.
 - A barra inferior é **flutuante e vítrea** (`backdrop-blur`, fundo translúcido), em duas
   peças: pílula com os quatro destinos e círculo do histórico. Só ícones, com pílula de
   fundo no ativo.
 - Dentro da aba Mercado, geladeira e lista trocam por uma **pílula flutuante de ícones**
   (`src/components/AbasMercado.tsx`) no canto de baixo, ao lado do FAB laranja; cada ícone
   é um link de verdade.
-- Ordem dos botões da barra superior: nova receita, tema, configurações, perfil.
-- A barra "inserir refeição…" também é vítrea e fica colada acima da barra inferior.
+- Ordem dos botões da barra superior: nova receita, tema, configurações.
 - Macros das abas Semana e Mercado usam barras (`MacroBarrasCard`, com `barrasSemana` em
-  `metas.ts`), sem seletor de dieta: gramas do plano/lista contra a meta em gramas de Perfil
-  e metas multiplicada por 7, com o percentual do perfil ao lado do nome. A tabela por dieta
+  `metas.ts`), sem seletor de dieta: gramas do plano/lista contra a meta em gramas de
+  Configurações › Metas multiplicada por 7, com o percentual do perfil ao lado do nome. A tabela por dieta
   (`MacroResumoCard`, em massa) ficou só no Histórico.
 - Receitas não têm mais seleção múltipla nem filtro por tempo.
 - Na aba Mercado, importar nota fiscal e adicionar item saem de um FAB (`lista/FabLista.tsx`)

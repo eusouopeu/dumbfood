@@ -2,7 +2,7 @@
 
 Quando ler: antes de sugerir melhorias.
 Fonte de verdade para: melhorias entregues e recomendações recusadas.
-Atualizado em: 11/11/2026.
+Atualizado em: 30/12/2026.
 
 Ao gerar recomendações, não repita as implementadas nem as refutadas. Quando o
 Pedro escolher algumas, registre as não escolhidas em "Recomendações
@@ -27,6 +27,7 @@ Formato: "descrição – implementado em DD/MM/AAAA".
 - Foto do prato com IA no registro do consumo – implementado em 11/11/2026
 - Água do dia em copos no painel, com meta no Perfil – implementado em 11/11/2026
 - Veredito por porção na leitura do código de barras – implementado em 11/11/2026
+- Tela inicial com o plano do dia, despensa e "Preparei", e passagem do diário ao Pombo – implementado em 30/12/2026
 - Fibra contra a meta e "Queimadas" no painel do dia – implementado em 11/11/2026
 
 ## Recomendações refutadas

@@ -17,7 +17,7 @@ import android.os.Vibrator;
 
 /**
  * Alarme da cozinha: toca o som de alarme em loop (e vibra) até o Pedro tocar em "Desligar"
- * ou em "Registrar" — este também desliga e já abre o registro da refeição da hora.
+ * ou em "Registrar" — este também desliga e abre o registro no Pombo.
  * Roda como serviço em primeiro plano, que é o que o Android deixa iniciar a partir de um
  * evento de cerca com o app fechado.
  */

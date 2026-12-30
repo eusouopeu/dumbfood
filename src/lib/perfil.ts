@@ -7,7 +7,6 @@
 // Fica em localStorage, como diet.ts e orcamento.ts: é preferência do aparelho, e o
 // backup JSON continua carregando só receitas, compras, preços e geladeira.
 
-import { useEffect, useState } from 'react';
 
 export type Sexo = 'f' | 'm';
 export type Objetivo = 'perder' | 'manter' | 'ganhar';
@@ -26,22 +25,11 @@ export interface Perfil {
 
 export const PERFIL_PADRAO: Perfil = { sexo: 'f', atividade: 'sedentario', objetivo: 'manter' };
 
-export const OBJETIVOS: { chave: Objetivo; label: string }[] = [
-  { chave: 'perder', label: 'Perder peso' },
-  { chave: 'manter', label: 'Manter peso' },
-  { chave: 'ganhar', label: 'Ganhar peso' },
-];
-
 export const ATIVIDADES: { chave: Atividade; label: string; fator: number }[] = [
   { chave: 'sedentario', label: 'Sedentário', fator: 1.2 },
   { chave: 'leve', label: 'Leve', fator: 1.375 },
   { chave: 'moderado', label: 'Moderado', fator: 1.55 },
   { chave: 'intenso', label: 'Intenso', fator: 1.725 },
-];
-
-export const SEXOS: { chave: Sexo; label: string }[] = [
-  { chave: 'f', label: 'Feminino' },
-  { chave: 'm', label: 'Masculino' },
 ];
 
 /** Ajuste sobre o gasto estimado, por objetivo: déficit de 15% ou superávit de 10%. */
@@ -66,7 +54,7 @@ export function fatorAtividade(a: Atividade): number {
 
 /**
  * Meta calórica sugerida: basal × fator de atividade, corrigida pelo objetivo.
- * É sugestão — a tela de calorias deixa sobrescrever o número à mão.
+ * É sugestão — Configurações › Metas deixa sobrescrever o número à mão.
  */
 export function kcalSugerida(p: Perfil): number | null {
   const bruta = tmbBruta(p);
@@ -88,12 +76,4 @@ function carregar(): Perfil {
 
 export function lerPerfil(): Perfil {
   return carregar();
-}
-
-export function usePerfil(): [Perfil, (p: Perfil) => void] {
-  const [perfil, setPerfil] = useState<Perfil>(() => carregar());
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(perfil));
-  }, [perfil]);
-  return [perfil, setPerfil];
 }

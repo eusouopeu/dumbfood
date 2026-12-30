@@ -7,6 +7,8 @@ import type {
   GeladeiraItem,
   ListaEstado,
   PratoSalvo,
+  RegistroFome,
+  RegistroPeso,
   PrecoItem,
   Recipe,
   RegistroAgua,
@@ -15,8 +17,6 @@ import type {
   VideoReceita,
   WeekPlan,
 } from '../types';
-import type { RegistroPeso } from '../lib/pesoCorporal';
-import type { RegistroFome } from '../lib/fome';
 import { gerarTags } from '../lib/tags';
 import { reprocessarIngrediente } from '../lib/ingredientParser';
 

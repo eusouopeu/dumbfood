@@ -15,12 +15,13 @@ import ActionSheet from '../components/ActionSheet';
 import EditarPrecos from '../components/EditarPrecos';
 import OrcamentoCard from '../components/lista/OrcamentoCard';
 import Secao from '../components/Secao';
+import SecaoMetas from '../components/config/SecaoMetas';
 import SecaoIA from '../components/config/SecaoIA';
 import SecaoLugares from '../components/config/SecaoLugares';
 import SecaoApps from '../components/config/SecaoApps';
 import { useListaCompras } from '../lib/useListaCompras';
 import { useLembreteValidade } from '../lib/lembretes';
-import { useArredondarEmbalagem, useBaixaPorConsumo, useDescontarGeladeira } from '../lib/preferencias';
+import { useArredondarEmbalagem, useBaixaPorPreparo, useDescontarGeladeira } from '../lib/preferencias';
 import {
   cancelarLembretesValidade,
   notificacoesNativasDisponiveis,
@@ -35,7 +36,7 @@ export default function Configuracoes() {
   const [lembreteValidade, setLembreteValidade] = useLembreteValidade();
   const [descontarGeladeira, setDescontarGeladeira] = useDescontarGeladeira();
   const [arredondarEmbalagem, setArredondarEmbalagem] = useArredondarEmbalagem();
-  const [baixaConsumo, setBaixaConsumo] = useBaixaPorConsumo();
+  const [baixaConsumo, setBaixaConsumo] = useBaixaPorPreparo();
   // Orçamento e preços saíram da lista de mercado, mas são calculados sobre ela.
   const lista = useListaCompras(descontarGeladeira, arredondarEmbalagem);
   const [editandoPrecos, setEditandoPrecos] = useState(false);
@@ -106,9 +107,9 @@ export default function Configuracoes() {
           <label className="flex items-center gap-3">
             <ArchiveBoxArrowDownIcon className="size-5 flex-shrink-0 text-brand-500" />
             <span className="flex-1">
-              <span className="block font-medium">Baixar da despensa ao registrar refeição</span>
+              <span className="block font-medium">Baixar da despensa ao preparar</span>
               <span className="block text-xs text-stone-500 dark:text-stone-400">
-                Receita comida desconta os ingredientes com quantidade conhecida.
+                Marcar a receita do dia desconta os ingredientes com quantidade conhecida.
               </span>
             </span>
             <input
@@ -163,6 +164,8 @@ export default function Configuracoes() {
         </div>
       </Secao>
 
+      <SecaoMetas />
+
       {editandoPrecos && (
         <EditarPrecos itens={lista.itensParaPrecos} precos={lista.listaPrecos} onClose={() => setEditandoPrecos(false)} />
       )}
@@ -215,9 +218,10 @@ export default function Configuracoes() {
             />
           </div>
           <p className="text-xs text-stone-500 dark:text-stone-400">
-            O arquivo leva receitas, plano, histórico de compras, preços, despensa, o consumo
-            registrado, os códigos de barras já lidos, a lista em andamento e estas preferências. Só os vídeos das receitas ficam de fora — eles pesam
-            megabytes e continuam no aparelho.
+            O arquivo leva receitas, plano, histórico de compras, preços, despensa, água, exercícios, o
+            diário antigo, os códigos de barras já lidos, a lista em andamento e estas preferências. Só os vídeos das receitas ficam de fora — eles pesam
+            megabytes e continuam no aparelho. Para levar o diário antigo ao Pombo, exporte aqui e abra lá
+            Alimentação › Meta › Histórico do dumbFood.
           </p>
         </div>
       </Secao>

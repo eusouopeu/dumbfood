@@ -109,14 +109,13 @@ public class LugaresPlugin extends Plugin {
         call.resolve();
     }
 
-    /** O que os avisos consultam sem abrir o app: itens acabando e o último registro de refeição. */
+    /** O que os avisos consultam sem abrir o app: itens acabando. */
     @PluginMethod
     public void publicarEstado(PluginCall call) {
         JSArray acabando = call.getArray("acabando", new JSArray());
         Lugares.prefs(getContext())
             .edit()
             .putString("acabando", acabando.toString())
-            .putLong("ultimoRegistro", call.getLong("ultimoRegistro", 0L))
             .apply();
         call.resolve();
     }

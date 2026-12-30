@@ -94,7 +94,7 @@ interface PluginLugares {
   abrirAjustes(): Promise<void>;
   posicaoAtual(): Promise<{ lat: number; lng: number; precisao: number }>;
   configurar(o: { json: string }): Promise<void>;
-  publicarEstado(o: { acabando: string[]; ultimoRegistro: number }): Promise<void>;
+  publicarEstado(o: { acabando: string[] }): Promise<void>;
   testarAviso(o: { modo: 'notificacao' | 'alarme' | 'mercado' }): Promise<void>;
   desligarAlarme(): Promise<void>;
 }
@@ -160,7 +160,7 @@ export function useEstadoLugares(): [EstadoLugares | null, () => void] {
 }
 
 /** O que os avisos consultam com o app fechado. Falha silenciosa: é extra. */
-export function publicarEstadoLugares(acabando: string[], ultimoRegistro: number): void {
+export function publicarEstadoLugares(acabando: string[]): void {
   if (!lugaresDisponiveis()) return;
-  Lugares.publicarEstado({ acabando, ultimoRegistro }).catch(() => {});
+  Lugares.publicarEstado({ acabando }).catch(() => {});
 }

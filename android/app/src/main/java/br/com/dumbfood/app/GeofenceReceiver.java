@@ -47,8 +47,6 @@ public class GeofenceReceiver extends BroadcastReceiver {
         if (!Lugares.dentroDoHorario(c.optString("inicio", "06:00"), c.optString("fim", "23:30"))) return;
         SharedPreferences p = Lugares.prefs(ctx);
         if (!podeAvisar(p, "ultimoAvisoCozinha", c.optInt("intervaloMin", 90) * MIN)) return;
-        // Acabou de registrar uma refeição: não precisa lembrar.
-        if (System.currentTimeMillis() - p.getLong("ultimoRegistro", 0) < 30 * MIN) return;
         p.edit().putLong("ultimoAvisoCozinha", System.currentTimeMillis()).apply();
         if ("alarme".equals(c.optString("modo"))) {
             Intent s = new Intent(ctx, AlarmeService.class);

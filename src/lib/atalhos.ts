@@ -1,29 +1,27 @@
 // Ponte com o plugin nativo Android `Atalhos` (ver android/.../AtalhosPlugin.java): atalhos
-// do ícone e widget do dia. No PWA não há implementação — tudo aqui vira no-op.
+// do ícone, avisos por lugar e a passagem ao Pombo. No PWA não há implementação.
 
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
-/** Destinos que atalhos e widget abrem (o host de dumbfood://<destino>). */
-export type DestinoAtalho = 'registrar' | 'fome' | 'lista' | 'importar' | 'mercado';
-
 interface AtalhosPlugin {
   addListener(eventName: 'abrir', listenerFunc: (data: { destino: string }) => void): Promise<PluginListenerHandle>;
-  atualizarWidget(dados: { kcal: number; meta: number; dia: string }): Promise<void>;
+  abrirPombo(): Promise<void>;
 }
 
 export const Atalhos = registerPlugin<AtalhosPlugin>('Atalhos');
 
-/** Rota do app para cada destino; desconhecido cai na tela inicial. */
+/** Rota do app para cada destino (o host de dumbfood://<destino>); desconhecido cai na tela inicial. */
 export function rotaDoAtalho(destino: string): string {
-  if (destino === 'registrar') return '/?registrar=1';
-  if (destino === 'fome') return '/?fome=1';
   if (destino === 'lista' || destino === 'mercado') return '/lista';
   if (destino === 'importar') return '/importar';
+  if (destino === 'semana') return '/plano/dias';
   return '/';
 }
 
-/** Manda as kcal de hoje e a meta para o widget. Falha silenciosa: o widget é extra. */
-export function atualizarWidget(kcal: number, meta: number, dia: string): void {
-  if (!Capacitor.isNativePlatform()) return;
-  Atalhos.atualizarWidget({ kcal: Math.round(kcal), meta: Math.round(meta), dia }).catch(() => {});
+/** O diário mora no Pombo: só há para onde ir no app Android. */
+export const pomboDisponivel = (): boolean => Capacitor.isNativePlatform();
+
+/** Abre o Pombo na folha de registrar refeição; rejeita se ele não está instalado. */
+export function abrirPombo(): Promise<void> {
+  return Atalhos.abrirPombo();
 }

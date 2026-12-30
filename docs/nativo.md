@@ -1,24 +1,24 @@
-# Android nativo: atalhos, widget e integração com Nexo e Brita
+# Android nativo: atalhos e integração com Pombo, Nexo e Brita
 
-Quando ler: ao mexer em atalhos, widget, plugins Java ou na integração com o Nexo ou o Brita.
+Quando ler: ao mexer em atalhos, plugins Java ou na integração com o Nexo ou o Brita.
 Fonte de verdade para: plugins nativos, deep links `dumbfood://` e contratos com o Nexo e o Brita.
-Atualizado em: 14/10/2026 (movido do `CLAUDE.md`).
+Atualizado em: 30/12/2026 (movido do `CLAUDE.md`).
 
-## Atalhos e widget
+## Atalhos e passagem ao Pombo
 
 - `AtalhosPlugin.java` (plugin nativo "Atalhos", ponte em `src/lib/atalhos.ts`): atalhos do
-  ícone (`res/xml/shortcuts.xml`) e o widget abrem `dumbfood://<destino>`
-  (registrar, lista, importar); o JS navega por `rotaDoAtalho`. "registrar" vira
-  `/?registrar=1` (HashRouter), que o `PainelDia` lê para abrir o registro de hoje.
-- Widget do dia (`DiaWidgetProvider.java`, `layout/widget_dia.xml`): kcal de hoje contra a
-  meta. O `PainelDia` manda os números a cada mudança (`atualizarWidget`), gravados em
-  SharedPreferences `dumbfood_widget`.
+  ícone (`res/xml/shortcuts.xml`: semana, lista, importar) abrem `dumbfood://<destino>` e o JS
+  navega por `rotaDoAtalho`. `abrirPombo` abre `com.eusouopeu.elo` com o extra `acao=refeicao`
+  (contrato do `AtalhoPlugin` do Pombo).
+- `dumbfood://registrar` (avisos da cozinha) passa pela `MainActivity`, que desliga o alarme e
+  abre o Pombo: o Android 12+ não deixa serviço nem receiver abrir tela pela notificação.
+- O widget de calorias saiu em 30/12/2026; o do dia é do Pombo.
 
 ## Integração com o Nexo e o Brita
 
 - `src/lib/compartilharNexo.ts` monta o pacote dos últimos 14 dias de consumo (horário,
   rótulo da refeição, kcal, ingredientes da receita) e o `App.tsx` o republica a cada mudança
-  no consumo, via plugin nativo `Compartilhar` (`CompartilharPlugin.java`, arquivo privado).
+  no consumo (parado desde 30/12/2026: o diário é do Pombo), via plugin nativo `Compartilhar` (`CompartilharPlugin.java`, arquivo privado).
 - `CompartilharProvider.java` (`content://br.com.dumbfood.app.compartilhar/alimentacao`) só
   responde ao `com.pedro.nexo` assinado pela chave de debug do Mac (SHA-256 fixo no Java).
   Sem internet: o Nexo lê ao abrir. Liga/desliga em Configurações › Nexo

@@ -57,7 +57,7 @@ final class Avisos {
     static void cozinha(Context ctx) {
         Notification n = builder(ctx, CANAL_COZINHA)
             .setContentTitle("Na cozinha?")
-            .setContentText("Lance o que for comer agora no dumbfood.")
+            .setContentText("Lance no Pombo o que for comer agora.")
             .setContentIntent(abrir(ctx, "registrar", 1))
             .build();
         ctx.getSystemService(NotificationManager.class).notify(ID_COZINHA, n);

@@ -130,9 +130,9 @@ export default function SecaoLugares() {
           <label className="flex items-center gap-3">
             <BellAlertIcon className="size-5 flex-shrink-0 text-brand-500" />
             <span className="flex-1">
-              <span className="block font-medium">Na cozinha, lembrar de registrar</span>
+              <span className="block font-medium">Na cozinha, lembrar de registrar no Pombo</span>
               <span className="block text-xs text-stone-500 dark:text-stone-400">
-                Depois de 1 min no lugar marcado. Não repete antes do intervalo nem se você acabou de registrar.
+                Depois de 1 min no lugar marcado. O toque abre o Pombo. Não repete antes do intervalo.
               </span>
             </span>
             <Toggle label="Lembrar na cozinha" checked={config.cozinha.ativo} onChange={(v) => ligar('cozinha', v)} />

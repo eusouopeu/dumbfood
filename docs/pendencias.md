@@ -2,7 +2,7 @@
 
 Quando ler: ao retomar o projeto ou propor próximos passos.
 Fonte de verdade para: dúvidas, ideias e decisões em aberto.
-Atualizado em: 21/11/2026.
+Atualizado em: 30/12/2026.
 
 Item resolvido sai daqui: decisão vai para [decisoes.md](decisoes.md), ideia
 adotada vira tarefa ou entra no código.
@@ -22,7 +22,7 @@ adotada vira tarefa ou entra no código.
 
 ## Dúvidas
 
+- O Nexo e o Brita recebiam as refeições daqui. Com o diário no Pombo, o Nexo só vê o que foi lançado até 30/12/2026 e o Brita mostra "0/meta kcal" no dia. Falta decidir se o Pombo passa a enviar a eles ou se a linha de kcal sai do Brita.
+
 ## Ideias
 
-- Miniatura do prato fotografado nos chips da refeição: ficou de fora para não pesar o backup JSON (base64 por registro).
-- Foto do prato não estima saturada, açúcar e colesterol (ficam em 0); dá para pedir ao Haiku se fizer falta.

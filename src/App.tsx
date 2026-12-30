@@ -14,7 +14,6 @@ import {
   PlusIcon,
   ShoppingCartIcon,
   SunIcon,
-  UserCircleIcon,
 } from '@heroicons/react/24/outline';
 import ErrorBoundary from './components/ErrorBoundary';
 import { CardListSkeleton } from './components/Skeleton';
@@ -34,7 +33,6 @@ const Historico = lazy(() => import('./pages/Historico'));
 const Receitas = lazy(() => import('./pages/Receitas'));
 const Geladeira = lazy(() => import('./pages/Geladeira'));
 const Configuracoes = lazy(() => import('./pages/Configuracoes'));
-const Perfil = lazy(() => import('./pages/Perfil'));
 import { ShareReceiver } from './lib/shareReceiver';
 import { Atalhos, rotaDoAtalho } from './lib/atalhos';
 import { db } from './db/db';
@@ -51,7 +49,7 @@ import { pacoteParaBrita, publicarParaBrita } from './lib/compartilharBrita';
 import { sincronizarAvisosNexo } from './lib/avisosNexo';
 import { usePlano } from './db/usePlano';
 import { useMetaDiaria } from './lib/metas';
-import { todasRefeicoes } from './lib/refeicoes';
+import { rotulosRefeicoes } from './lib/refeicoes';
 import { aplicarConfigLugares, lerConfigLugares, publicarEstadoLugares } from './lib/lugares';
 import { itensAcabando } from './lib/despensaAcabando';
 import { LocalNotifications } from '@capacitor/local-notifications';
@@ -100,10 +98,9 @@ export default function App() {
   const location = useLocation();
   const localizacaoAtual = useRef(location);
   localizacaoAtual.current = location;
-  // Última aba fora de Ajustes/Perfil: tocar de novo no ícone da página aberta volta para ela.
+  // Última aba fora de Ajustes: tocar de novo no ícone da página aberta volta para ela.
   const ultimaAba = useRef('/');
-  const telaDeConta = location.pathname === '/config' || location.pathname === '/perfil';
-  if (!telaDeConta) ultimaAba.current = location.pathname + location.search;
+  if (location.pathname !== '/config') ultimaAba.current = location.pathname + location.search;
   const [tema, alternarTema] = useTema();
   const [listaPendente, setListaPendente] = useState(0);
   const [lembreteValidade] = useLembreteValidade();
@@ -115,7 +112,7 @@ export default function App() {
     void verificarBackupAutomatico();
   }, []);
 
-  // Refeições para o Nexo: republica a cada mudança no consumo (ver lib/compartilharNexo.ts).
+  // Refeições antigas para o Nexo: o diário novo é do Pombo (ver lib/compartilharNexo.ts).
   const [enviarNexo] = useEnviarNexo();
   const consumo = useLiveQuery(() => db.consumo.toArray(), []);
   const receitas = useLiveQuery(() => db.recipes.toArray(), []);
@@ -123,8 +120,7 @@ export default function App() {
     if (!enviarNexo) return publicarParaNexo(null);
     if (!consumo || !receitas) return;
     const t = setTimeout(() => {
-      const rotulos = Object.fromEntries(todasRefeicoes().map((r) => [r.chave, r.label]));
-      publicarParaNexo(pacoteParaNexo(consumo, receitas, rotulos, chaveDia()));
+      publicarParaNexo(pacoteParaNexo(consumo, receitas, rotulosRefeicoes(), chaveDia()));
     }, 1500);
     return () => clearTimeout(t);
   }, [enviarNexo, consumo, receitas]);
@@ -137,14 +133,13 @@ export default function App() {
     if (!enviarBrita) return publicarParaBrita(null);
     if (!consumo || !receitas || !geladeira) return;
     const t = setTimeout(() => {
-      const rotulos = Object.fromEntries(todasRefeicoes().map((r) => [r.chave, r.label]));
       const h = lerConfigLugares().hortifruti;
       publicarParaBrita(
         pacoteParaBrita(
           consumo,
           receitas,
           plano.itens,
-          rotulos,
+          rotulosRefeicoes(),
           meta.kcal,
           itensAcabando(geladeira),
           h.ativo ? { dias: h.dias, mercado: h.mercado } : null,
@@ -170,13 +165,11 @@ export default function App() {
     void aplicarConfigLugares(lerConfigLugares()).catch(() => {});
   }, []);
 
-  // O aviso de mercado (saindo da academia) e o da cozinha decidem com o app fechado:
-  // deixa com o nativo o que está acabando e quando foi a última refeição registrada.
+  // O aviso de mercado (saindo da academia) decide com o app fechado: deixa com o nativo o
+  // que está acabando.
   useEffect(() => {
-    if (!geladeira || !consumo) return;
-    const ultimo = consumo.reduce((m, r) => Math.max(m, r.criadoEm), 0);
-    publicarEstadoLugares(itensAcabando(geladeira), ultimo);
-  }, [geladeira, consumo]);
+    if (geladeira) publicarEstadoLugares(itensAcabando(geladeira));
+  }, [geladeira]);
 
   // Toque no lembrete de hortifrúti (notificação local) abre a lista de mercado.
   useEffect(() => {
@@ -233,7 +226,7 @@ export default function App() {
     };
   }, [navigate]);
 
-  // Atalhos do ícone (toque longo) e toque no widget do dia: o nativo manda o destino.
+  // Atalhos do ícone (toque longo) e avisos por lugar: o nativo manda o destino.
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const listener = Atalhos.addListener('abrir', ({ destino }) => navigate(rotaDoAtalho(destino)));
@@ -281,14 +274,6 @@ export default function App() {
           >
             <Cog6ToothIcon className="size-5" />
           </Link>
-          <Link
-            to={location.pathname === '/perfil' ? ultimaAba.current : '/perfil'}
-            aria-label="Perfil e metas"
-            title="Perfil e metas"
-            className="rounded-full p-2 text-brand-700 hover:bg-brand-100 dark:text-brand-300 dark:hover:bg-stone-800"
-          >
-            <UserCircleIcon className="size-5" />
-          </Link>
         </div>
       </header>
       )}
@@ -307,7 +292,6 @@ export default function App() {
           <Route path="/lista" element={<ListaMercado />} />
           <Route path="/historico" element={<Historico />} />
           <Route path="/config" element={<Configuracoes />} />
-          <Route path="/perfil" element={<Perfil />} />
         </Routes>
         </Suspense>
         </ErrorBoundary>

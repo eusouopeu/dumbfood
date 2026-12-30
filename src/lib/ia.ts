@@ -1,5 +1,5 @@
-// IA (Claude Haiku) para o que o app não sabe sozinho: estimar um prato que não está no
-// acervo e arrumar linhas da lista de mercado que saíram tortas da soma das receitas.
+// IA (Claude Haiku) para arrumar linhas da lista de mercado que saíram tortas da soma das
+// receitas. Estimar prato e ler foto de prato ficam no Pombo.
 //
 // A chave da Anthropic fica só neste aparelho, fora do prefixo `dumbfood:` — de propósito,
 // para não entrar no backup JSON (que vai para o Drive, para o e-mail...). A chamada sai
@@ -7,7 +7,6 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { useEffect, useState } from 'react';
-import { limparItens, totalDosItens, type ItemFoto, type TotalFoto } from './fotoPrato';
 
 /** Modelo pedido pelo Pedro: suficiente para estimativa e limpeza de texto, e barato. */
 export const MODELO_IA = 'claude-haiku-5-5';
@@ -61,7 +60,7 @@ export function mensagemErroIA(e: unknown): string {
 /** Uma pergunta com resposta em JSON validado pelo esquema (structured outputs). */
 async function perguntarJSON<T>(
   sistema: string,
-  pergunta: string | Anthropic.Messages.ContentBlockParam[],
+  pergunta: string,
   schema: Record<string, unknown>,
 ): Promise<T> {
   const resposta = await cliente().messages.create({
@@ -86,148 +85,6 @@ export async function testarChaveIA(): Promise<void> {
     messages: [{ role: 'user', content: 'ok' }],
     output_config: { effort: 'low' },
   });
-}
-
-// ---------------------------------------------------------------- prato estimado
-
-/** Prato estimado pela IA, por UMA porção. */
-export interface PratoEstimado {
-  nome: string;
-  /** Como a porção foi entendida, ex.: "1 prato raso (≈ 350 g)". */
-  porcao: string;
-  gramas: number;
-  kcal: number;
-  proteina: number;
-  carboidrato: number;
-  gorduraTotal: number;
-  gorduraSaturada: number;
-  acucares: number;
-  fibra: number;
-  colesterolMg: number;
-  ingredientes: string[];
-}
-
-const NUM = { type: 'number' } as const;
-const SCHEMA_PRATO = {
-  type: 'object',
-  additionalProperties: false,
-  required: [
-    'nome',
-    'porcao',
-    'gramas',
-    'kcal',
-    'proteina',
-    'carboidrato',
-    'gorduraTotal',
-    'gorduraSaturada',
-    'acucares',
-    'fibra',
-    'colesterolMg',
-    'ingredientes',
-  ],
-  properties: {
-    nome: { type: 'string' },
-    porcao: { type: 'string' },
-    gramas: NUM,
-    kcal: NUM,
-    proteina: NUM,
-    carboidrato: NUM,
-    gorduraTotal: NUM,
-    gorduraSaturada: NUM,
-    acucares: NUM,
-    fibra: NUM,
-    colesterolMg: NUM,
-    ingredientes: { type: 'array', items: { type: 'string' } },
-  },
-};
-
-const SISTEMA_PRATO = `Você estima a composição nutricional de pratos e alimentos comidos no Brasil.
-Responda por UMA porção típica do que foi descrito (se a descrição disser a quantidade, use-a).
-Use a TACO/USDA como referência mental; valores em gramas, colesterol em mg, energia em kcal.
-"nome" é o nome curto e limpo do prato, em português, com inicial minúscula.
-"porcao" descreve a porção em palavras simples com o peso aproximado, ex.: "1 prato (≈ 350 g)".
-"ingredientes" lista os ingredientes principais em minúsculas e no singular (ex.: "arroz", "feijão", "ovo"),
-inclusive alérgenos óbvios (leite, ovo, trigo), sem quantidades.`;
-
-function numeroValido(n: unknown): number {
-  return typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : 0;
-}
-
-/** Estima um prato descrito em texto livre ("marmita de frango com batata doce"). */
-export async function estimarPrato(descricao: string): Promise<PratoEstimado> {
-  const r = await perguntarJSON<PratoEstimado>(SISTEMA_PRATO, descricao.trim(), SCHEMA_PRATO);
-  return {
-    ...r,
-    nome: r.nome.trim() || descricao.trim(),
-    gramas: numeroValido(r.gramas),
-    kcal: numeroValido(r.kcal),
-    proteina: numeroValido(r.proteina),
-    carboidrato: numeroValido(r.carboidrato),
-    gorduraTotal: numeroValido(r.gorduraTotal),
-    gorduraSaturada: numeroValido(r.gorduraSaturada),
-    acucares: numeroValido(r.acucares),
-    fibra: numeroValido(r.fibra),
-    colesterolMg: numeroValido(r.colesterolMg),
-    ingredientes: (r.ingredientes ?? []).map((i) => i.trim()).filter(Boolean),
-  };
-}
-
-// ---------------------------------------------------------------- foto do prato
-
-export interface FotoPratoAnalisada {
-  itens: ItemFoto[];
-  total: TotalFoto;
-}
-
-const ITEM_FOTO = {
-  type: 'object',
-  additionalProperties: false,
-  required: ['nome', 'gramas', 'kcal', 'proteina', 'carboidrato', 'gorduraTotal', 'fibra'],
-  properties: {
-    nome: { type: 'string' },
-    gramas: NUM,
-    kcal: NUM,
-    proteina: NUM,
-    carboidrato: NUM,
-    gorduraTotal: NUM,
-    fibra: NUM,
-  },
-};
-
-const SCHEMA_FOTO = {
-  type: 'object',
-  additionalProperties: false,
-  required: ['itens', 'total'],
-  properties: {
-    itens: { type: 'array', items: ITEM_FOTO },
-    total: {
-      type: 'object',
-      additionalProperties: false,
-      required: ['gramas', 'kcal', 'proteina', 'carboidrato', 'gorduraTotal', 'fibra'],
-      properties: { gramas: NUM, kcal: NUM, proteina: NUM, carboidrato: NUM, gorduraTotal: NUM, fibra: NUM },
-    },
-  },
-};
-
-const SISTEMA_FOTO = `Você identifica a comida numa foto de prato (Brasil) e estima a quantidade de cada item.
-Liste cada alimento visível separadamente (ex.: "arroz branco", "feijão carioca", "frango grelhado"),
-com o nome curto em português e inicial minúscula, e as gramas estimadas pelo tamanho no prato.
-kcal, proteina, carboidrato, gorduraTotal e fibra são os valores da quantidade estimada (não por 100 g),
-com a TACO/USDA como referência. "total" é a soma dos itens.
-Sem comida na foto, devolva itens vazio e total zerado.`;
-
-/** Analisa a foto (JPEG em base64, já reduzida). O total é recalculado dos itens limpos. */
-export async function analisarFotoPrato(jpegBase64: string): Promise<FotoPratoAnalisada> {
-  const r = await perguntarJSON<{ itens: Partial<ItemFoto>[] }>(
-    SISTEMA_FOTO,
-    [
-      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpegBase64 } },
-      { type: 'text', text: 'O que tem neste prato?' },
-    ],
-    SCHEMA_FOTO,
-  );
-  const itens = limparItens(r.itens ?? []);
-  return { itens, total: totalDosItens(itens) };
 }
 
 // ---------------------------------------------------------------- lista de mercado

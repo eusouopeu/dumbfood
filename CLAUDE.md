@@ -1,7 +1,7 @@
 # dumbfood — instruções permanentes
 
-App de receitas, plano da semana, lista de mercado por gôndola e diário de
-consumo com metas nutricionais. React + TypeScript + Tailwind, Dexie,
+App de receitas, plano da semana, lista de mercado por gôndola e despensa.
+O diário de refeições, peso e fome fica no Pombo: não recriar aqui. React + TypeScript + Tailwind, Dexie,
 Capacitor (Android); funções em `api/` (importar receita, nota fiscal).
 Visão de produto no `README.md`.
 
@@ -42,8 +42,7 @@ Heroicons, alinhado ao padrão.
 - `src/lib/rating.ts` recebe sempre valores **por 100 g**.
 - Exercício **não** muda a meta de calorias (o fator de atividade já conta o
   gasto habitual).
-- `Refeicao` é chave aberta (refeições próprias); a divisão da meta entre
-  refeições é renormalizada a cada mudança — a soma é sempre a meta.
+- `Refeicao` é chave aberta (refeições próprias).
 - Integração com o Nexo: `CompartilharProvider.java` só responde ao
   `com.pedro.nexo` assinado pela chave de debug do Mac (SHA-256 fixo no Java).
   Trocar a keystore exige atualizar a constante lá e no `Assinatura.java` do
@@ -88,9 +87,9 @@ documento temático tocado (`interface`, `nativo`, `metas-nutricionais`,
 | Arquivo | Quando ler |
 |---|---|
 | `docs/interface.md` | Telas, abas, barras, botões flutuantes, organização de páginas |
-| `docs/metas-nutricionais.md` | Metas, macros, perfil, consumo, peso, exercício, selos, refeições |
-| `docs/nativo.md` | Atalhos, widget, plugins Java, integração com Nexo e Brita |
-| `docs/fome-ia-lugares.md` | Fome, IA (Claude Haiku), cercas de GPS, alarme da cozinha, hortifrúti |
+| `docs/metas-nutricionais.md` | Metas, macros, tabelas do antigo diário, água, exercício, selos |
+| `docs/nativo.md` | Atalhos, plugins Java, integração com Pombo, Nexo e Brita |
+| `docs/fome-ia-lugares.md` | IA (Claude Haiku), cercas de GPS, alarme da cozinha, hortifrúti |
 | `docs/decisoes.md` | Antes de mudar comportamento já decidido |
 | `docs/pendencias.md` | Ao retomar o projeto ou propor próximos passos |
 | `docs/feature-status.md` | Antes de criar ou remover funcionalidade |

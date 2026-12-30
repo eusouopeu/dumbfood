@@ -1,8 +1,8 @@
 // Folha de registro de exercício: nome, calorias queimadas e, opcionalmente, minutos.
 //
 // Entrada manual porque o app não fala com relógio nem com sensor. O número serve para
-// o dia fechar ("comi 2.400, queimei 300"), e não para mexer na meta — o fator de
-// atividade do perfil já conta o gasto habitual (ver lib/exercicios.ts).
+// lembrar o que foi feito no dia, e não para mexer na meta: o fator de atividade do perfil
+// já conta o gasto habitual.
 
 import { useState } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/outline';

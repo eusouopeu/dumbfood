@@ -1,7 +1,6 @@
 // Configurações › Inteligência artificial: a chave da Anthropic, só neste aparelho.
 
-import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useState } from 'react';
 import { KeyIcon, SparklesIcon, TrashIcon } from '@heroicons/react/24/outline';
 import Secao from '../Secao';
 import { gravarChaveIA, lerChaveIA, mensagemErroIA, testarChaveIA, useIAConfigurada } from '../../lib/ia';
@@ -12,11 +11,6 @@ export default function SecaoIA() {
   const [chave, setChave] = useState('');
   const [testando, setTestando] = useState(false);
   const final = lerChaveIA().slice(-4);
-  // Atalhos que pedem a chave (foto do prato) chegam em /config#ia: rola até aqui.
-  const { hash } = useLocation();
-  useEffect(() => {
-    if (hash === '#ia') document.getElementById('cfg-ia')?.scrollIntoView({ block: 'start' });
-  }, [hash]);
 
   async function salvar() {
     const anterior = lerChaveIA();
@@ -35,13 +29,12 @@ export default function SecaoIA() {
   }
 
   return (
-    <Secao chave="cfg-ia" titulo="Inteligência artificial" subtitulo="pratos novos e lista de mercado" padraoAberta={false}>
+    <Secao chave="cfg-ia" titulo="Inteligência artificial" subtitulo="arruma a lista de mercado" padraoAberta={false}>
       <div className="space-y-3 text-sm">
         <p className="flex gap-3 text-xs text-stone-500 dark:text-stone-400">
           <SparklesIcon className="size-5 flex-shrink-0 text-brand-500" />
           <span>
-            Com uma chave da API da Anthropic (Claude Haiku), a busca do registro estima pratos que não estão nas suas
-            receitas, e o botão de brilho da lista de mercado arruma quantidades tortas e itens repetidos. A chave fica
+            Com uma chave da API da Anthropic (Claude Haiku), o botão de brilho da lista de mercado arruma quantidades tortas e itens repetidos. A chave fica
             só neste aparelho — fora do backup — e cada uso é cobrado na sua conta da Anthropic.
           </span>
         </p>

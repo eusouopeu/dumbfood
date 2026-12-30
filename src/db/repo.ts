@@ -13,6 +13,8 @@ import type {
   Recipe,
   Refeicao,
   RegistroConsumo,
+  RegistroFome,
+  RegistroPeso,
   RegistroExercicio,
   VideoReceita,
   WeekPlan,
@@ -28,9 +30,6 @@ import { agendamentosDoItem, mesmoAgendamento } from '../lib/agenda';
 import { distribuirSemana, tipoDaReceita } from '../lib/distribuirSemana';
 import { sugerirReceitasParaPlano } from '../lib/autoPlano';
 import { baixaPorConsumo } from '../lib/baixaDespensa';
-import type { RegistroPeso } from '../lib/pesoCorporal';
-import type { RegistroFome } from '../lib/fome';
-import { chaveDia } from '../lib/consumo';
 
 export function novoId(): string {
   return (
@@ -687,16 +686,7 @@ export async function limparGeladeira(): Promise<void> {
   await db.geladeira.clear();
 }
 
-// ---- Consumo do dia ----
-
-/** Grava uma refeição comida. Os nutrientes já vêm multiplicados pelas porções. */
-export async function registrarConsumo(
-  registro: Omit<RegistroConsumo, 'id' | 'criadoEm'>,
-): Promise<RegistroConsumo> {
-  const novo: RegistroConsumo = { ...registro, id: novoId(), criadoEm: Date.now() };
-  await db.consumo.put(novo);
-  return novo;
-}
+// ---- Exercício, água e preparo ----
 
 /** Registra um exercício do dia (nome + kcal queimadas, minutos opcionais). */
 export async function registrarExercicio(
@@ -711,76 +701,22 @@ export async function removerExercicio(id: string): Promise<void> {
   await db.exercicios.delete(id);
 }
 
-// ---- Fome e pratos avulsos ----
-
-/** "Estou com fome" agora: grava o horário (o dia é o de agora, não o navegado no painel). */
-export async function registrarFome(intensidade: RegistroFome['intensidade'] = 2): Promise<RegistroFome> {
-  const agora = Date.now();
-  const novo: RegistroFome = { id: novoId(), dia: chaveDia(new Date(agora)), hora: agora, intensidade, criadoEm: agora };
-  await db.fome.put(novo);
-  return novo;
-}
-
-export async function removerFome(id: string): Promise<void> {
-  await db.fome.delete(id);
-}
-
-/** Guarda (ou atualiza, pelo nome) um prato fora do acervo para a busca achar depois. */
-export async function salvarPrato(prato: Omit<PratoSalvo, 'id' | 'criadoEm'>): Promise<PratoSalvo> {
-  const mesmoNome = await db.pratos.where('nome').equals(prato.nome).first();
-  const salvo: PratoSalvo = { ...prato, id: mesmoNome?.id ?? novoId(), criadoEm: Date.now() };
-  await db.pratos.put(salvo);
-  return salvo;
-}
-
 /** Grava o total de água do dia (zero apaga o registro). */
 export async function definirAgua(dia: string, ml: number): Promise<void> {
   if (ml <= 0) await db.agua.delete(dia);
   else await db.agua.put({ dia, ml, atualizadoEm: Date.now() });
 }
 
-export async function removerConsumo(id: string): Promise<void> {
-  await db.consumo.delete(id);
-}
-
-/** Troca a quantidade de porções de um registro, recalculando os nutrientes na proporção. */
-export async function ajustarPorcoesConsumo(id: string, porcoes: number): Promise<void> {
-  const atual = await db.consumo.get(id);
-  if (!atual || porcoes <= 0) return;
-  const fator = porcoes / (atual.porcoes || 1);
-  const n = atual.nutrientes;
-  await db.consumo.put({
-    ...atual,
-    porcoes,
-    nutrientes: {
-      kcal: n.kcal * fator,
-      gorduraTotal: n.gorduraTotal * fator,
-      gorduraSaturada: n.gorduraSaturada * fator,
-      colesterolMg: n.colesterolMg * fator,
-      carboidrato: n.carboidrato * fator,
-      acucares: n.acucares * fator,
-      proteina: n.proteina * fator,
-      fibra: n.fibra * fator,
-    },
-  });
-}
-
-/** Apaga tudo que foi registrado num dia (o botão "limpar" do painel). */
-export async function limparConsumoDoDia(dia: string): Promise<number> {
-  return db.consumo.where('dia').equals(dia).delete();
-}
-
 /**
- * Desconta da despensa o que uma refeição registrada consumiu (ver lib/baixaDespensa.ts).
- * Devolve os itens como estavam antes, para o "Desfazer" do aviso, e quantos mudaram.
+ * Desconta da despensa o que um preparo gastou (ver lib/baixaDespensa.ts); `fracao` é a parte
+ * da receita base que foi feita. Devolve os itens como estavam antes, para o "Desfazer" do aviso, e quantos mudaram.
  */
-export async function baixarDespensaPorConsumo(
+export async function baixarDespensaPorPreparo(
   recipe: Recipe,
-  porcoes: number,
+  fracao: number,
 ): Promise<{ anteriores: GeladeiraItem[]; alterados: number }> {
   const despensa = await db.geladeira.toArray();
-  const fator = porcoes / (recipe.rendimentoBase.valor || 1);
-  const { atualizar, remover } = baixaPorConsumo(recipe.ingredientes, fator, despensa);
+  const { atualizar, remover } = baixaPorConsumo(recipe.ingredientes, fracao, despensa);
   const mexidos = new Set([...atualizar.map((g) => g.itemKey), ...remover]);
   const anteriores = despensa.filter((g) => mexidos.has(g.itemKey));
   if (mexidos.size === 0) return { anteriores, alterados: 0 };
@@ -794,17 +730,6 @@ export async function baixarDespensaPorConsumo(
 /** Devolve à despensa itens como estavam (o "Desfazer" da baixa automática). */
 export async function restaurarNaDespensa(itens: GeladeiraItem[]): Promise<void> {
   if (itens.length > 0) await db.geladeira.bulkPut(itens);
-}
-
-// ---- Peso corporal ----
-
-/** Grava o peso do dia (um por dia: registrar de novo no mesmo dia substitui). */
-export async function registrarPeso(dia: string, kg: number): Promise<void> {
-  await db.pesos.put({ dia, kg, criadoEm: Date.now() });
-}
-
-export async function removerPeso(dia: string): Promise<void> {
-  await db.pesos.delete(dia);
 }
 
 // ---- Códigos de barras ----

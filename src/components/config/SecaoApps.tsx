@@ -51,8 +51,8 @@ export default function SecaoApps() {
       <div className="space-y-3">
         <Linha
           icone={HeartIcon}
-          titulo="Enviar refeições ao Nexo"
-          texto="O que você registra como comido nos últimos 14 dias, com os ingredientes das receitas."
+          titulo="Enviar o diário antigo ao Nexo"
+          texto="Refeições registradas aqui nos últimos 14 dias. O que você lança no Pombo não chega ao Nexo."
           ligado={enviarNexo}
           onChange={setEnviarNexo}
         />
@@ -71,7 +71,7 @@ export default function SecaoApps() {
         <Linha
           icone={CalendarDaysIcon}
           titulo="Enviar ao Brita"
-          texto="Kcal do dia contra a meta, o cardápio do plano e o que está acabando aparecem na agenda do Brita."
+          texto="O cardápio do plano, o que está acabando e o dia de hortifrúti aparecem na agenda do Brita."
           ligado={enviarBrita}
           onChange={setEnviarBrita}
         />

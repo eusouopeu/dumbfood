@@ -29,8 +29,8 @@ export function useArredondarEmbalagem(): [boolean, (v: boolean) => void] {
 
 const KEY_BAIXA_CONSUMO = 'dumbfood:baixaPorConsumo';
 
-/** Ler o valor fora de componente (no momento de registrar uma refeição). */
-export function baixaPorConsumoLigada(): boolean {
+/** Ler o valor fora de componente (no momento de marcar um preparo). */
+export function baixaPorPreparoLigada(): boolean {
   try {
     return localStorage.getItem(KEY_BAIXA_CONSUMO) !== '0';
   } catch {
@@ -38,8 +38,8 @@ export function baixaPorConsumoLigada(): boolean {
   }
 }
 
-/** Ao registrar uma receita comida, desconta os ingredientes da despensa. */
-export function useBaixaPorConsumo(): [boolean, (v: boolean) => void] {
+/** Ao marcar uma receita do plano como preparada, desconta os ingredientes da despensa. */
+export function useBaixaPorPreparo(): [boolean, (v: boolean) => void] {
   return useFlag(KEY_BAIXA_CONSUMO, true);
 }
 

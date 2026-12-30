@@ -1,10 +1,8 @@
 package br.com.dumbfood.app;
 
-import android.appwidget.AppWidgetManager;
-import android.content.ComponentName;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -13,18 +11,17 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * Ponte dos atalhos do ícone (res/xml/shortcuts.xml) e do widget do dia (DiaWidgetProvider).
+ * Ponte dos atalhos do ícone (res/xml/shortcuts.xml) e dos avisos por lugar, e a passagem ao
+ * Pombo, onde fica o diário.
  *
- * - Atalhos e widget abrem a MainActivity com uma URI "dumbfood://<destino>"; aqui ela vira o
- *   evento "abrir" para o JS navegar. Cobre abertura a frio e app já aberto, como o
- *   ShareReceiverPlugin.
- * - O JS chama atualizarWidget com as kcal de hoje e a meta; os números ficam em
- *   SharedPreferences, de onde o widget lê, e o widget é redesenhado na hora.
+ * Atalhos e avisos abrem a MainActivity com uma URI "dumbfood://<destino>"; aqui ela vira o
+ * evento "abrir" para o JS navegar. Cobre abertura a frio e app já aberto, como o
+ * ShareReceiverPlugin.
  */
 @CapacitorPlugin(name = "Atalhos")
 public class AtalhosPlugin extends Plugin {
 
-    static final String PREFS = "dumbfood_widget";
+    private static final String POMBO = "com.eusouopeu.elo";
 
     @Override
     protected void handleOnNewIntent(Intent intent) {
@@ -37,18 +34,23 @@ public class AtalhosPlugin extends Plugin {
         notifyListeners("abrir", data, true);
     }
 
-    @PluginMethod
-    public void atualizarWidget(PluginCall call) {
-        Context ctx = getContext();
-        SharedPreferences.Editor prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
-        prefs.putInt("kcal", call.getInt("kcal", 0));
-        prefs.putInt("meta", call.getInt("meta", 2000));
-        prefs.putString("dia", call.getString("dia", ""));
-        prefs.apply();
+    /** Abre o Pombo na folha de registrar refeição (extra "acao" do AtalhoPlugin dele). */
+    static boolean irAoPombo(Context ctx) {
+        Intent i = new Intent(Intent.ACTION_VIEW)
+            .setClassName(POMBO, POMBO + ".MainActivity")
+            .putExtra("acao", "refeicao")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            ctx.startActivity(i);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            return false;
+        }
+    }
 
-        AppWidgetManager manager = AppWidgetManager.getInstance(ctx);
-        int[] ids = manager.getAppWidgetIds(new ComponentName(ctx, DiaWidgetProvider.class));
-        if (ids.length > 0) DiaWidgetProvider.desenhar(ctx, manager, ids);
-        call.resolve();
+    @PluginMethod
+    public void abrirPombo(PluginCall call) {
+        if (irAoPombo(getActivity())) call.resolve();
+        else call.reject("nao-instalado");
     }
 }

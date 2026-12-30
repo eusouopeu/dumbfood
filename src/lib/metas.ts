@@ -8,7 +8,6 @@
 
 import { useEffect, useState } from 'react';
 import { DIETAS, type Dieta } from './diet';
-import type { Refeicao, RefeicaoPadrao } from '../types';
 import { kcalSugerida, lerPerfil, type Perfil } from './perfil';
 
 export interface MetaMacrosPct {
@@ -52,38 +51,10 @@ function arredondarPara100(pct: MetaMacrosPct, fixo: ChaveMacro): MetaMacrosPct 
   };
   const soma = r.carboidrato + r.proteina + r.gorduraTotal;
   if (soma === 100) return r;
-  // A sobra do arredondamento cai em quem não é o macro que o usuário acabou de mexer,
-  // senão o slider "escapa" do valor escolhido.
+  // A sobra do arredondamento cai nos outros macros.
   const alvo = MACROS_ORDEM.find((k) => k !== fixo && r[k] + (100 - soma) >= 0) ?? fixo;
   r[alvo] += 100 - soma;
   return r;
-}
-
-/**
- * Define `campo` em `valor` e reequilibra os outros macros para a soma voltar a 100.
- * A diferença sai dos macros livres na proporção que eles já tinham entre si; o macro
- * `travado` (o cadeado da tela) fica intocado e limita o quanto o editado pode crescer.
- */
-export function ajustarMacros(
-  atual: MetaMacrosPct,
-  campo: ChaveMacro,
-  valor: number,
-  travado: ChaveMacro | null,
-): MetaMacrosPct {
-  if (campo === travado) return atual;
-  const livres = MACROS_ORDEM.filter((k) => k !== campo && k !== travado);
-  const reservado = travado ? atual[travado] : 0;
-  const alvo = Math.max(0, Math.min(100 - reservado, Math.round(valor)));
-
-  const disponivel = 100 - reservado - alvo;
-  const somaLivres = livres.reduce((s, k) => s + atual[k], 0);
-  const resultado: MetaMacrosPct = { ...atual, [campo]: alvo } as MetaMacrosPct;
-  if (livres.length === 0) return arredondarPara100(resultado, campo);
-
-  for (const k of livres) {
-    resultado[k] = somaLivres > 0 ? (atual[k] / somaLivres) * disponivel : disponivel / livres.length;
-  }
-  return arredondarPara100(resultado, campo);
 }
 
 /** Converte uma meta em percentual de massa (diet.ts) para percentual de energia. */
@@ -114,7 +85,7 @@ export interface MetaSalva {
   /** kcal/dia escolhidas à mão; null = usar a sugestão calculada do perfil. */
   kcal: number | null;
   macros: MetaMacrosPct;
-  /** Macro com cadeado fechado na tela de ajuste. */
+  /** Cadeado do antigo ajuste de macros; mantido porque o backup o leva. */
   travado: ChaveMacro | null;
 }
 
@@ -170,7 +141,7 @@ export function metaEfetiva(perfil: Perfil, salva: MetaSalva): MetaDiaria {
   };
 }
 
-/** Meta salva, editável (usada pela tela de Perfil). */
+/** Meta salva, editável (Configurações › Metas). */
 export function useMetaSalva(): [MetaSalva, (m: MetaSalva) => void] {
   const [meta, setMeta] = useState<MetaSalva>(() => carregar());
   useEffect(() => {
@@ -183,22 +154,6 @@ export function useMetaSalva(): [MetaSalva, (m: MetaSalva) => void] {
 export function useMetaDiaria(): MetaDiaria {
   const [meta] = useMetaSalva();
   return metaEfetiva(lerPerfil(), meta);
-}
-
-/**
- * Como a meta do dia se reparte entre as refeições. Serve para o slot vazio da agenda
- * dizer "recomendado: 430 kcal" em vez de só mostrar um traço.
- */
-export const DISTRIBUICAO_REFEICAO: Record<RefeicaoPadrao, number> = {
-  cafe: 0.25,
-  almoco: 0.35,
-  lanche: 0.1,
-  jantar: 0.3,
-};
-
-export function kcalRecomendadaRefeicao(kcalDia: number, refeicao: Refeicao): number {
-  const peso = DISTRIBUICAO_REFEICAO[refeicao as RefeicaoPadrao] ?? 0.15;
-  return Math.round(kcalDia * peso);
 }
 
 export interface BarraSemana {

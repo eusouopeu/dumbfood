@@ -1,4 +1,4 @@
-// Exercícios do dia, só informativos: não mudam a meta de calorias (lib/exercicios.ts).
+// Exercícios do dia, só informativos: não mudam a meta de calorias.
 
 import { TrashIcon } from '@heroicons/react/24/outline';
 import { removerExercicio } from '../../db/repo';

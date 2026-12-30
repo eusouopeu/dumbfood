@@ -3,24 +3,13 @@
      dumbfood://<destino>, que o AtalhosPlugin repassa ao JS. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
-        android:shortcutId="registrar"
+        android:shortcutId="semana"
         android:enabled="true"
         android:icon="@mipmap/ic_launcher"
-        android:shortcutShortLabel="@string/atalho_registrar">
+        android:shortcutShortLabel="@string/atalho_semana">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="dumbfood://registrar"
-            android:targetPackage="br.com.dumbfood.app"
-            android:targetClass="br.com.dumbfood.app.MainActivity" />
-    </shortcut>
-    <shortcut
-        android:shortcutId="fome"
-        android:enabled="true"
-        android:icon="@mipmap/ic_launcher"
-        android:shortcutShortLabel="@string/atalho_fome">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:data="dumbfood://fome"
+            android:data="dumbfood://semana"
             android:targetPackage="br.com.dumbfood.app"
             android:targetClass="br.com.dumbfood.app.MainActivity" />
     </shortcut>
